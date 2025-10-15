@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Card, Button, Alert } from "react-bootstrap";
 import { MapContainer, TileLayer, Marker } from "react-leaflet";
 import L from "leaflet";
+import { AuthContext } from "../contexts/AuthContext"; // 🔹 Tambahkan ini
 
 const markerIcon = new L.Icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
@@ -13,15 +14,24 @@ const markerIcon = new L.Icon({
 export default function ContactDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useContext(AuthContext); // 🔹 Ambil user login
   const [contact, setContact] = useState(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    const contacts = JSON.parse(localStorage.getItem("contacts") || "[]");
+    if (!user) {
+      setError("Anda harus login untuk melihat detail kontak.");
+      return;
+    }
+
+    // 🔹 Gunakan key sesuai user login
+    const storageKey = `contacts_${user.email}`;
+    const contacts = JSON.parse(localStorage.getItem(storageKey) || "[]");
+
     const found = contacts.find((c) => c.id === id);
     if (found) setContact(found);
     else setError("Kontak tidak ditemukan!");
-  }, [id]);
+  }, [id, user]);
 
   if (error)
     return (

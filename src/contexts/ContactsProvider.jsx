@@ -1,6 +1,7 @@
-import React, { useReducer, useEffect } from "react";
+import React, { useReducer, useEffect, useContext } from "react";
 import { v4 as uuidv4 } from "uuid";
 import { ContactsContext } from "./ContactsContext";
+import { AuthContext } from "./AuthContext";
 import { toast } from "react-toastify";
 
 const initialState = { contacts: [] };
@@ -30,18 +31,27 @@ function reducer(state, action) {
 
 export default function ContactsProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, initialState);
+  const { user } = useContext(AuthContext);
 
+  // Buat key unik per user
+  const storageKey = user ? `contacts_${user.email}` : "contacts_default";
+
+  // 🟩 Load kontak user yang sedang login
   useEffect(() => {
-    const saved = JSON.parse(localStorage.getItem("contacts") || "[]");
+    if (!user) return; // belum login → jangan load
+    const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
     dispatch({ type: "LOAD", payload: saved });
-  }, []);
+  }, [user]);
 
+  // 🟦 Simpan kontak ke localStorage setiap kali berubah
   useEffect(() => {
-    localStorage.setItem("contacts", JSON.stringify(state.contacts));
-  }, [state.contacts]);
+    if (user) {
+      localStorage.setItem(storageKey, JSON.stringify(state.contacts));
+    }
+  }, [state.contacts, user]);
 
+  // 🟨 CRUD functions
   const create = (contact) => {
-    console.log("🔥 CREATE dipanggil");
     const newContact = { id: uuidv4(), ...contact, createdAt: new Date().toISOString() };
     dispatch({ type: "CREATE", payload: newContact });
     toast.success("Kontak berhasil ditambahkan");

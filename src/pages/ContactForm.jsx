@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Card, Form, Button, Alert, Spinner } from "react-bootstrap";
 import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
@@ -24,7 +24,7 @@ function LocationPicker({ position, setPosition }) {
 export default function ContactForm() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { contacts, create, update } = useContext(ContactsContext);
+  const { create, update } = useContext(ContactsContext);
 
   const [contact, setContact] = useState({
     name: "",
@@ -35,16 +35,10 @@ export default function ContactForm() {
     lng: null,
   });
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false); // ← Spinner state
+  const [loading, setLoading] = useState(false);
 
-  // Muat data saat edit
-  useEffect(() => {
-    if (id) {
-      const found = contacts.find((c) => c.id === id);
-      if (found) setContact(found);
-      else setError("Kontak tidak ditemukan!");
-    }
-  }, [id, contacts]);
+  // Validasi email sederhana (regex)
+  const isValidEmail = (email) => /\S+@\S+\.\S+/.test(email);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -54,23 +48,51 @@ export default function ContactForm() {
   const handlePhotoChange = (e) => {
     const file = e.target.files[0];
     if (file) {
+      // Validasi ukuran maksimal 1MB
+      if (file.size > 1024 * 1024) {
+        setError("Ukuran gambar maksimal 1 MB!");
+        return;
+      }
+
       const reader = new FileReader();
       reader.onload = (ev) => {
         setContact({ ...contact, photo: ev.target.result });
       };
       reader.readAsDataURL(file);
+      setError(""); // reset error
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Validasi wajib isi
     if (!contact.name || !contact.phone || !contact.email) {
-      setError("Nama, telepon, dan email wajib diisi!");
+      setError("Semua field wajib diisi!");
       return;
     }
 
-    setLoading(true); // 🔄 mulai spinner
+    // Validasi format email
+    if (!isValidEmail(contact.email)) {
+      setError("Format email tidak valid!");
+      return;
+    }
+
+    // Validasi nomor telepon hanya angka
+    if (!/^[0-9]+$/.test(contact.phone)) {
+      setError("Nomor telepon hanya boleh berisi angka!");
+      return;
+    }
+
+    // Validasi lokasi wajib dipilih
+    if (contact.lat === null || contact.lng === null) {
+      setError("Silakan pilih lokasi pada peta sebelum menyimpan!");
+      return;
+    }
+
+    setError("");
+    setLoading(true);
+
     try {
       // simulasi proses async (misal call API)
       await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -86,7 +108,7 @@ export default function ContactForm() {
       console.error(err);
       setError("Terjadi kesalahan saat menyimpan kontak!");
     } finally {
-      setLoading(false); // 🧭 hentikan spinner
+      setLoading(false);
     }
   };
 
