@@ -24,7 +24,7 @@ function LocationPicker({ position, setPosition }) {
 export default function ContactForm() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { create, update } = useContext(ContactsContext);
+  const { create } = useContext(ContactsContext);
 
   const [contact, setContact] = useState({
     name: "",
@@ -97,11 +97,7 @@ export default function ContactForm() {
       // simulasi proses async (misal call API)
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      if (id) {
-        update(contact);
-      } else {
-        create(contact);
-      }
+      create(contact);
 
       navigate("/contacts");
     } catch (err) {
@@ -116,7 +112,7 @@ export default function ContactForm() {
     <div className="container mt-4">
       <Card className="shadow">
         <Card.Body>
-          <h4 className="mb-3">{id ? "Edit Kontak" : "Tambah Kontak"}</h4>
+          <h4 className="mb-3">{"Tambah Kontak"}</h4>
           {error && <Alert variant="danger">{error}</Alert>}
 
           <Form onSubmit={handleSubmit}>

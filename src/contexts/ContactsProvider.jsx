@@ -36,21 +36,21 @@ export default function ContactsProvider({ children }) {
   // Buat key unik per user
   const storageKey = user ? `contacts_${user.email}` : "contacts_default";
 
-  // 🟩 Load kontak user yang sedang login
+  // Load kontak user yang sedang login
   useEffect(() => {
     if (!user) return; // belum login → jangan load
     const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
     dispatch({ type: "LOAD", payload: saved });
   }, [user]);
 
-  // 🟦 Simpan kontak ke localStorage setiap kali berubah
+  // Simpan kontak ke localStorage setiap kali berubah
   useEffect(() => {
     if (user) {
       localStorage.setItem(storageKey, JSON.stringify(state.contacts));
     }
   }, [state.contacts, user]);
 
-  // 🟨 CRUD functions
+  // CRUD functions
   const create = (contact) => {
     const newContact = { id: uuidv4(), ...contact, createdAt: new Date().toISOString() };
     dispatch({ type: "CREATE", payload: newContact });

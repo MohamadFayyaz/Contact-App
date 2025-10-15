@@ -4,9 +4,9 @@ import { toast } from "react-toastify";
 
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // ⬅️ Tambahkan loading state
+  const [loading, setLoading] = useState(true);
 
-  // 🔹 Muat user dari localStorage
+  // Muat user dari localStorage
   useEffect(() => {
     const savedUser = localStorage.getItem("auth_user");
     if (savedUser) {
@@ -15,7 +15,7 @@ export default function AuthProvider({ children }) {
     setLoading(false); // selesai load
   }, []);
 
-  // 🔹 Simpan user ke localStorage
+  // Simpan user ke localStorage
   useEffect(() => {
     if (user) localStorage.setItem("auth_user", JSON.stringify(user));
     else localStorage.removeItem("auth_user");

@@ -5,14 +5,14 @@ import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import { ContactsContext } from "../contexts/ContactsContext";
 
-// 🔹 Ikon marker Leaflet
+// Ikon marker Leaflet
 const markerIcon = new L.Icon({
   iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
   iconSize: [25, 41],
   iconAnchor: [12, 41],
 });
 
-// 🔹 Komponen untuk memilih lokasi di peta
+// Komponen untuk memilih lokasi di peta
 function LocationPicker({ position, setPosition }) {
   useMapEvents({
     click(e) {
@@ -31,7 +31,7 @@ export default function ContactEdit() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // 🔹 Ambil data kontak dari context berdasarkan ID
+  // Ambil data kontak dari context berdasarkan ID
   useEffect(() => {
     // Jika contacts masih null atau kosong, tunggu dulu
     if (!contacts || contacts.length === 0) {
@@ -51,16 +51,16 @@ export default function ContactEdit() {
     }
   }, [id, contacts]);
 
-  // 🔹 Fungsi validasi email sederhana
+  // Fungsi validasi email sederhana
   const isValidEmail = (email) => /\S+@\S+\.\S+/.test(email);
 
-  // 🔹 Event perubahan input teks
+  // Event perubahan input teks
   const handleChange = (e) => {
     const { name, value } = e.target;
     setContact({ ...contact, [name]: value });
   };
 
-  // 🔹 Upload dan validasi foto
+  // Upload dan validasi foto
   const handlePhotoChange = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -78,7 +78,7 @@ export default function ContactEdit() {
     }
   };
 
-  // 🔹 Saat form disubmit
+  // Saat form disubmit
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!contact) return;
@@ -121,7 +121,7 @@ export default function ContactEdit() {
     }
   };
 
-  // 🔹 Jika kontak tidak ditemukan
+  // Jika kontak tidak ditemukan
   if (error === "Kontak tidak ditemukan!") {
     return (
       <div className="container mt-5 text-center">
